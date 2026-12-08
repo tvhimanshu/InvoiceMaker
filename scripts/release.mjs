@@ -5,6 +5,7 @@
 //   npm run release -- 1.1.0 --notes-file notes.txt --publish         (needs GH_TOKEN)
 //
 // Options: --skip-win --skip-mac --skip-android --linux --publish
+//          --publish-only   upload an already built release/v<version>/ without rebuilding
 //
 // Output: release/v<version>/ with the installers, latest.yml (Windows auto-update),
 // latest.json (update feed read by every app) and RELEASE_NOTES.md.
@@ -26,15 +27,24 @@ const flag = (name) => args.includes(`--${name}`);
 const option = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
 const version = args.find((a) => /^\d+\.\d+\.\d+$/.test(a));
 if (!version) fail('Usage: npm run release -- <version e.g. 1.1.0> [--notes "a|b"] [--notes-file f] [--publish]');
-const notes = (option('notes-file') ? readFileSync(option('notes-file'), 'utf8') : (option('notes') ?? '').split('|').join('\n')).trim();
+const publishOnly = flag('publish-only');
+const notes = publishOnly ? 'unused' : (option('notes-file') ? readFileSync(option('notes-file'), 'utf8') : (option('notes') ?? '').split('|').join('\n')).trim();
 if (!notes) fail('Add release notes with --notes "First change|Second change" or --notes-file notes.txt. Users see them in the app.');
 const want = { win: !flag('skip-win'), mac: !flag('skip-mac'), android: !flag('skip-android'), linux: flag('linux') };
-const publish = flag('publish');
+const publish = flag('publish') || publishOnly;
 if (publish && !process.env.GH_TOKEN) fail('--publish needs a GitHub token in GH_TOKEN (Settings → Developer settings → Fine-grained token with "Contents: Read and write" on the repository).');
 
 const tag = `v${version}`;
 const OUT = join(ROOT, 'release', tag);
 const assetUrl = (name) => `https://github.com/${REPO.owner}/${REPO.repo}/releases/download/${tag}/${name}`;
+
+if (publishOnly) {
+  if (!existsSync(join(OUT, 'latest.json'))) fail(`Nothing built for ${version}: ${OUT} has no latest.json. Run without --publish-only first.`);
+  step(`Publishing ${tag} to github.com/${REPO.owner}/${REPO.repo}`);
+  await publishRelease();
+  console.log(`\nDone. Apps will offer ${version} the next time they check (on start, then every 6 hours).`);
+  process.exit(0);
+}
 
 // ---------- 1. version ----------
 step(`Setting version ${version}`);
@@ -190,7 +200,8 @@ async function publishRelease() {
   const repoPath = `/repos/${REPO.owner}/${REPO.repo}`;
   const repo = await gh(repoPath);
   if (!repo) fail('Repository not found, or the token cannot access it.');
-  if (repo.size === 0) fail('The repository is empty. Push at least one commit (e.g. a README) so GitHub can create the release tag.');
+  // repo.size lags behind pushes, so check the branch itself.
+  if (!(await gh(`${repoPath}/branches/${repo.default_branch}`))) fail('The repository is empty. Push at least one commit (e.g. a README) so GitHub can create the release tag.');
   if (await gh(`${repoPath}/releases/tags/${tag}`)) fail(`Release ${tag} already exists on GitHub. Delete it there first or use a new version.`);
   const release = await gh(`${repoPath}/releases`, {
     method: 'POST',
@@ -205,6 +216,6 @@ async function publishRelease() {
     await gh(`https://uploads.github.com${repoPath}/releases/${release.id}/assets?name=${encodeURIComponent(name)}`, { method: 'POST', body: data, headers: { 'Content-Type': type } });
     console.log('ok');
   }
-  await gh(`${repoPath}/releases/${release.id}`, { method: 'PATCH', body: JSON.stringify({ draft: false, make_latest: 'true' }) });
-  console.log(`  ${release.html_url.replace('/untagged-', '/tag/')}`);
+  const published = await gh(`${repoPath}/releases/${release.id}`, { method: 'PATCH', body: JSON.stringify({ draft: false, make_latest: 'true' }) });
+  console.log(`  ${published.html_url}`);
 }
