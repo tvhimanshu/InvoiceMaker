@@ -1,0 +1,44 @@
+{
+  "expo": {
+    "name": "Invoice Maker",
+    "slug": "invoice-maker",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.techvalens.invoicemaker"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F6F7",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.techvalens.invoicemaker",
+      "versionCode": 1,
+      "permissions": [
+        "android.permission.REQUEST_INSTALL_PACKAGES"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sharing",
+      "@react-native-community/datetimepicker",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Invoice Maker to use a photo as your company logo or signature."
+        }
+      ],
+      "./plugins/withReleaseSigning"
+    ],
+    "scheme": "invoicemaker"
+  }
+}

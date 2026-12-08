@@ -1,0 +1,106 @@
+{
+  "name": "@invoicemaker/desktop",
+  "productName": "Invoice Maker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline invoice maker for Windows, macOS and Linux",
+  "author": "TechValens Software Systems Pvt Ltd.",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "concurrently -k -n vite,electron \"vite --port 5173 --strictPort\" \"wait-on tcp:127.0.0.1:5173 && cross-env VITE_DEV_SERVER_URL=http://127.0.0.1:5173 electron .\"",
+    "build": "vite build",
+    "start": "vite build && electron .",
+    "typecheck": "tsc --noEmit -p .",
+    "dist": "vite build && electron-builder",
+    "dist:win": "vite build && electron-builder --win",
+    "dist:mac": "vite build && electron-builder --mac",
+    "dist:linux": "vite build && electron-builder --linux"
+  },
+  "build": {
+    "appId": "com.techvalens.invoicemaker",
+    "productName": "Invoice Maker",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "electron/**",
+      "package.json"
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.business",
+      "artifactName": "InvoiceMaker-${version}-${arch}.${ext}"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Office",
+      "artifactName": "InvoiceMaker-${version}-${arch}.${ext}"
+    },
+    "electronVersion": "45.6.1",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "tvhimanshu",
+        "repo": "InvoiceMaker",
+        "releaseType": "release"
+      }
+    ],
+    "dmg": {
+      "title": "Invoice Maker ${version}"
+    },
+    "nsis": {
+      "artifactName": "InvoiceMaker-Setup-${version}.${ext}",
+      "oneClick": true,
+      "perMachine": false
+    },
+    "portable": {
+      "artifactName": "InvoiceMaker-Portable-${version}.${ext}"
+    }
+  },
+  "devDependencies": {
+    "@invoicemaker/core": "*",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
+    "cross-env": "^10.1.0",
+    "electron": "45.6.1",
+    "electron-builder": "^26.18.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "typescript": "~5.9.0",
+    "vite": "^8.4.1",
+    "wait-on": "^9.5.1"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  }
+}

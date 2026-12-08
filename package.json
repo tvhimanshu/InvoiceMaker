@@ -1,0 +1,21 @@
+{
+  "name": "invoicemaker",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "test": "npm run test -w @invoicemaker/core",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "desktop": "npm run dev -w @invoicemaker/desktop",
+    "desktop:dist": "npm run dist -w @invoicemaker/desktop",
+    "mobile": "npm run start -w @invoicemaker/mobile",
+    "release": "node scripts/release.mjs"
+  },
+  "overrides": {
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  }
+}

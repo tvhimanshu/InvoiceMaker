@@ -1,0 +1,14 @@
+node_modules/
+dist/
+release/
+.expo/
+ios/
+android/
+*.log
+.DS_Store
+
+# Old WordPress reference files (not part of the apps)
+resource/
+
+# Local editor/tool settings
+.claude/settings.local.json
